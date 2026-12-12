@@ -9,9 +9,12 @@ import {
   StyleSheet,
   SafeAreaView,
 } from 'react-native';
-import { useRouter } from 'expo-router'
-import { CATEGORIES, MOCK_MENU } from '../data/mockMenu'
-import {useAuth} from '../context/AuthContext'
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { CATEGORIES, MOCK_MENU } from '../data/mockMenu';
+import { useAuth } from '../context/AuthContext';
+import { COLORS, FONTS } from '../../constants/theme';
+
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
@@ -24,67 +27,107 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Top Header */}
-      <View style={styles.header}>
+      {/* Top Bar */}
+      <View style={styles.topBar}>
         <View>
           <Text style={styles.greeting}>
-            {user ? `Hello, ${user.name}` : 'Welcome, Guest'}
+            {user ? `Hi, ${user.name}` : 'SereneBite'}
           </Text>
-          <Text style={styles.subtitle}>What would you like to eat today?</Text>
+          <Text style={styles.subtitle}>Good Food. Good Mood.</Text>
         </View>
-        {!user && (
-          <TouchableOpacity
-            style={styles.signInPill}
-            onPress={() => router.push('/(auth)/login')}
-          >
-            <Text style={styles.signInPillText}>Sign In</Text>
+
+        <View style={styles.topActions}>
+          {!user && (
+            <TouchableOpacity
+              style={styles.signInBtn}
+              onPress={() => router.push('/(auth)/login')}
+            >
+              <Text style={styles.signInBtnText}>Sign In</Text>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity style={styles.cartIconBtn}>
+            <Ionicons name="cart-outline" size={24} color={COLORS.darkEspresso} />
           </TouchableOpacity>
-        )}
+        </View>
       </View>
 
-      {/* Horizontal Category Filter Tabs */}
-      <View style={styles.categoryWrapper}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {CATEGORIES.map((category) => {
-            const active = selectedCategory === category;
-            return (
-              <TouchableOpacity
-                key={category}
-                onPress={() => setSelectedCategory(category)}
-                style={[styles.categoryTab, active && styles.categoryTabActive]}
-              >
-                <Text style={[styles.categoryText, active && styles.categoryTextActive]}>
-                  {category}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-
-      {/* Food Menu Cards */}
       <FlatList
         data={filteredItems}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <>
+            {/* Dark Espresso Hero Banner */}
+            <View style={styles.heroBanner}>
+              <View style={styles.heroTextCol}>
+                <Text style={styles.heroTitle}>
+                  Delicious Food{'\n'}Delivered to You!
+                </Text>
+                <TouchableOpacity
+                  style={styles.heroBtn}
+                  onPress={() => setSelectedCategory('Burgers')}
+                >
+                  <Text style={styles.heroBtnText}>Order Now →</Text>
+                </TouchableOpacity>
+              </View>
+              <Image
+                source={{
+                  uri: 'https://unsplash.com',
+                }}
+                style={styles.heroImage}
+              />
+            </View>
+
+            {/* Category Filter Pills */}
+            <Text style={styles.sectionTitle}>Categories</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.categoryScroll}
+            >
+              {CATEGORIES.map((category) => {
+                const active = selectedCategory === category;
+                return (
+                  <TouchableOpacity
+                    key={category}
+                    onPress={() => setSelectedCategory(category)}
+                    style={[styles.categoryPill, active && styles.categoryPillActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.categoryPillText,
+                        active && styles.categoryPillTextActive,
+                      ]}
+                    >
+                      {category}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            <Text style={styles.sectionTitle}>
+              {selectedCategory === 'All' ? 'Popular Dishes' : selectedCategory}
+            </Text>
+          </>
+        }
         renderItem={({ item }) => (
           <View style={styles.card}>
             <Image source={{ uri: item.image_url }} style={styles.cardImage} />
             <View style={styles.cardBody}>
-              <View style={styles.cardTitleRow}>
+              <View style={styles.cardHeader}>
                 <Text style={styles.cardTitle}>{item.name}</Text>
                 <Text style={styles.cardPrice}>R{item.base_price.toFixed(2)}</Text>
               </View>
-              <Text style={styles.categoryBadge}>{item.category}</Text>
+              <Text style={styles.cardCategory}>{item.category}</Text>
               <Text style={styles.cardDescription} numberOfLines={2}>
                 {item.description}
               </Text>
 
-              <TouchableOpacity
-                style={styles.viewBtn}
-                onPress={() => router.push(`/item/${item.id}`)}
-              >
-                <Text style={styles.viewBtnText}>View & Customize</Text>
+              <TouchableOpacity style={styles.customizeBtn}>
+                <Text style={styles.customizeBtnText}>View & Customize</Text>
+                <Ionicons name="add-circle" size={20} color={COLORS.surfaceWhite} />
               </TouchableOpacity>
             </View>
           </View>
@@ -95,63 +138,176 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8f9fa' },
-  header: {
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.creamBackground,
+  },
+  topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-    backgroundColor: '#fff',
+    paddingVertical: 12,
+    backgroundColor: COLORS.creamBackground,
   },
-  greeting: { fontSize: 22, fontWeight: 'bold', color: '#111' },
-  subtitle: { fontSize: 13, color: '#666', marginTop: 2 },
-  signInPill: {
-    backgroundColor: '#111',
+  greeting: {
+    fontSize: 22,
+    fontFamily: FONTS.bold,
+    color: COLORS.darkEspresso,
+  },
+  subtitle: {
+    fontSize: 12,
+    fontFamily: FONTS.regular,
+    color: COLORS.mutedBrown,
+  },
+  topActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  signInBtn: {
+    backgroundColor: COLORS.primaryOrange,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 20,
+  },
+  signInBtnText: {
+    color: COLORS.surfaceWhite,
+    fontFamily: FONTS.bold,
+    fontSize: 13,
+  },
+  cartIconBtn: {
+    padding: 4,
+  },
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+  },
+  heroBanner: {
+    backgroundColor: COLORS.darkEspresso,
+    borderRadius: 16,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+  heroTextCol: {
+    flex: 1,
+    paddingRight: 10,
+  },
+  heroTitle: {
+    color: COLORS.surfaceWhite,
+    fontSize: 18,
+    fontFamily: FONTS.bold,
+    lineHeight: 25,
+    marginBottom: 12,
+  },
+  heroBtn: {
+    backgroundColor: COLORS.primaryOrange,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
+    alignSelf: 'flex-start',
   },
-  signInPillText: { color: '#fff', fontWeight: '600', fontSize: 13 },
-  categoryWrapper: {
-    backgroundColor: '#fff',
-    paddingVertical: 10,
-    paddingLeft: 16,
-    borderBottomWidth: 1,
-    borderColor: '#eee',
+  heroBtnText: {
+    color: COLORS.surfaceWhite,
+    fontFamily: FONTS.bold,
+    fontSize: 13,
   },
-  categoryTab: {
+  heroImage: {
+    width: 105,
+    height: 105,
+    borderRadius: 12,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontFamily: FONTS.bold,
+    color: COLORS.darkEspresso,
+    marginBottom: 10,
+  },
+  categoryScroll: {
+    marginBottom: 18,
+  },
+  categoryPill: {
+    backgroundColor: COLORS.surfaceWhite,
+    borderWidth: 1,
+    borderColor: COLORS.borderWarm,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#f1f3f5',
     marginRight: 8,
   },
-  categoryTabActive: { backgroundColor: '#111' },
-  categoryText: { fontSize: 14, fontWeight: '600', color: '#444' },
-  categoryTextActive: { color: '#fff' },
-  listContent: { padding: 16 },
+  categoryPillActive: {
+    backgroundColor: COLORS.primaryOrange,
+    borderColor: COLORS.primaryOrange,
+  },
+  categoryPillText: {
+    fontSize: 13,
+    fontFamily: FONTS.semiBold,
+    color: COLORS.darkEspresso,
+  },
+  categoryPillTextActive: {
+    color: COLORS.surfaceWhite,
+  },
   card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    backgroundColor: COLORS.surfaceWhite,
+    borderRadius: 14,
     marginBottom: 16,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: COLORS.borderWarm,
   },
-  cardImage: { width: '100%', height: 170 },
-  cardBody: { padding: 14 },
-  cardTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardTitle: { fontSize: 17, fontWeight: 'bold', flex: 1, marginRight: 8 },
-  cardPrice: { fontSize: 16, fontWeight: '700', color: '#16a34a' },
-  categoryBadge: { fontSize: 12, color: '#888', marginTop: 2, marginBottom: 6 },
-  cardDescription: { fontSize: 14, color: '#555', lineHeight: 20, marginBottom: 12 },
-  viewBtn: {
-    backgroundColor: '#111',
-    paddingVertical: 12,
-    borderRadius: 8,
+  cardImage: {
+    width: '100%',
+    height: 165,
+  },
+  cardBody: {
+    padding: 14,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
-  viewBtnText: { color: '#fff', fontWeight: 'bold', fontSize: 14 },
+  cardTitle: {
+    fontSize: 17,
+    fontFamily: FONTS.bold,
+    color: COLORS.darkEspresso,
+    flex: 1,
+    marginRight: 8,
+  },
+  cardPrice: {
+    fontSize: 16,
+    fontFamily: FONTS.bold,
+    color: COLORS.primaryOrange,
+  },
+  cardCategory: {
+    fontSize: 12,
+    fontFamily: FONTS.medium,
+    color: COLORS.mutedBrown,
+    marginTop: 2,
+    marginBottom: 6,
+  },
+  cardDescription: {
+    fontSize: 13,
+    fontFamily: FONTS.regular,
+    color: COLORS.mutedBrown,
+    lineHeight: 19,
+    marginBottom: 12,
+  },
+  customizeBtn: {
+    backgroundColor: COLORS.primaryOrange,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 11,
+    borderRadius: 10,
+  },
+  customizeBtnText: {
+    color: COLORS.surfaceWhite,
+    fontFamily: FONTS.bold,
+    fontSize: 14,
+  },
 });
