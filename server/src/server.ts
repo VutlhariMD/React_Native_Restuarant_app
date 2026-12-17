@@ -5,7 +5,7 @@ import foodRoutes from './routes/food';
 import cartRoutes from './routes/cart';
 import categoryRoutes from './routes/category';
 import orderRoutes from './routes/order';
-import authRoutes from '../src/routes/auth'
+import authRoutes from './routes/auth'
 const app = express();
 
 app.use(cors());
